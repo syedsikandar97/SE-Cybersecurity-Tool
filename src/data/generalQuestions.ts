@@ -1,0 +1,347 @@
+import { QuestionModel } from '../engine/types';
+
+export const GENERAL_QUESTIONS: QuestionModel[] = [
+  {
+    id: 1,
+    phase: 'IDENTIFY (ID)',
+    title: 'Core Asset Inventory and Prioritization',
+    text: 'How does your enterprise identify, classify, and rank its critical business assets (hardware, software, and data) for security purposes?',
+    nistMapping: 'NIST ID.AM-5 / ISO A.8.2.1',
+    resilienceMetric: 'RTO (Recovery Time Objective)',
+    skipIfFlags: [],
+    options: [
+      {
+        label: 'A', points: 10,
+        text: 'All core assets are formally inventoried and ranked based on criticality.',
+        immediateActionableIds: [], futureActionableIds: [],
+      },
+      {
+        label: 'B', points: 5,
+        text: 'Management is aware of important assets, but they are not formally documented.',
+        immediateActionableIds: ['G1'], futureActionableIds: [],
+      },
+      {
+        label: 'C', points: 0,
+        text: 'All hardware and data are treated equally with no specific tracking.',
+        immediateActionableIds: ['G1'], futureActionableIds: [],
+      },
+    ],
+  },
+  {
+    id: 2,
+    phase: 'IDENTIFY (ID)',
+    title: 'Supply Chain & Vendor Remote Access Risk',
+    text: 'How is remote administrative access managed for external IT vendors (e.g., informal "IT walas")?',
+    nistMapping: 'NIST ID.SC-2 / ISO A.15.1.1',
+    resilienceMetric: 'MTTR (Mean Time to Respond)',
+    skipIfFlags: [],
+    options: [
+      {
+        label: 'A', points: 10,
+        text: '100% In-House: We do not use any external IT vendors.',
+        setsFlag: 'NO_VENDORS',
+        immediateActionableIds: [],
+        futureActionableIds: ['G2'],
+      },
+      {
+        label: 'B', points: 10,
+        text: 'Remote access is disabled by default; temporary sessions are manually granted.',
+        immediateActionableIds: [], futureActionableIds: [],
+      },
+      {
+        label: 'C', points: 5,
+        text: 'Vendors have permanent remote software, but notify management before logging in.',
+        immediateActionableIds: ['G2'], futureActionableIds: [],
+      },
+      {
+        label: 'D', points: 0,
+        text: 'Vendors maintain permanent, unmonitored remote access.',
+        immediateActionableIds: ['G2'], futureActionableIds: [],
+      },
+    ],
+  },
+  {
+    id: 3,
+    phase: 'IDENTIFY (ID)',
+    title: 'Cybersecurity Governance & Leadership',
+    text: 'Has top management established a documented cybersecurity policy, and is there a designated budget/person responsible for managing cyber risks?',
+    nistMapping: 'NIST ID.GV-1 / ISO Clause 5 (Leadership)',
+    resilienceMetric: 'Organizational Readiness',
+    skipIfFlags: [],
+    options: [
+      {
+        label: 'A', points: 10,
+        text: 'Yes, a formal policy exists, and a specific budget/individual is designated for cybersecurity.',
+        immediateActionableIds: [], futureActionableIds: [],
+      },
+      {
+        label: 'B', points: 5,
+        text: 'No formal policy or budget exists, but the owner takes informal responsibility for IT issues.',
+        immediateActionableIds: ['G3'], futureActionableIds: [],
+      },
+      {
+        label: 'C', points: 0,
+        text: 'Cybersecurity is not discussed, and no one is responsible for it.',
+        immediateActionableIds: ['G3'], futureActionableIds: [],
+      },
+    ],
+  },
+  {
+    id: 4,
+    phase: 'IDENTIFY (ID)',
+    title: 'Third-Party Cloud/SaaS Risk',
+    text: 'How do you evaluate the security of third-party cloud tools or online services (e.g., Google Drive, accounting software, cloud POS) before using them for business?',
+    nistMapping: 'NIST ID.SC-3 / ISO A.5.19',
+    resilienceMetric: 'Data Confidentiality / System Integrity',
+    skipIfFlags: [],
+    options: [
+      {
+        label: 'A', points: 0,
+        text: '100% Offline: We do not use any cloud or online business services.',
+        setsFlag: 'NO_CLOUD',
+        capabilitySkip: true,
+        capabilitySkipMeta: {
+          missingCapability: 'Cloud Infrastructure',
+          whySkipped: 'Your organization currently does not use cloud or online business services.',
+          futureNote: 'When cloud services are adopted, implement the recommended controls below.',
+        },
+        immediateActionableIds: [],
+        futureActionableIds: ['G4'],
+      },
+      {
+        label: 'B', points: 10,
+        text: 'We formally ensure cloud tools have security features (like Two-Factor Authentication - 2FA) enabled.',
+        immediateActionableIds: [], futureActionableIds: [],
+      },
+      {
+        label: 'C', points: 5,
+        text: 'We use popular cloud tools but assume they are safe without enabling extra security like 2FA.',
+        immediateActionableIds: ['G4'], futureActionableIds: [],
+      },
+      {
+        label: 'D', points: 0,
+        text: 'We freely use unverified/free online tools for sensitive business data.',
+        immediateActionableIds: ['G4'], futureActionableIds: [],
+      },
+    ],
+  },
+  {
+    id: 5,
+    phase: 'PROTECT (PR)',
+    title: 'The Piracy & Licensing Risk',
+    text: 'Which level best describes how your operating systems and critical business software are licensed?',
+    nistMapping: 'NIST PR.IP-12 / ISO A.12.5.1',
+    resilienceMetric: 'MTTD (Mean Time to Detect)',
+    skipIfFlags: [],
+    options: [
+      {
+        label: 'A', points: 10,
+        text: 'Entirely reliant on fully licensed, genuine software with automated security patches.',
+        immediateActionableIds: [], futureActionableIds: [],
+      },
+      {
+        label: 'B', points: 5,
+        text: 'A mix of genuine software and some cracked/pirated software used occasionally.',
+        immediateActionableIds: ['G5'], futureActionableIds: [],
+      },
+      {
+        label: 'C', points: 0,
+        text: 'Entirely reliant on pirated OS with updates permanently disabled.',
+        immediateActionableIds: ['G5'], futureActionableIds: [],
+      },
+    ],
+  },
+  {
+    id: 6,
+    phase: 'PROTECT (PR)',
+    title: 'Business Size & Password Management',
+    text: 'Which best describes your staffing size and how administrative passwords are managed?',
+    nistMapping: 'NIST PR.AC-1 / ISO A.9.2.1',
+    resilienceMetric: 'MTTD (Mean Time to Detect)',
+    isMultiSelect: false,
+    skipIfFlags: [],
+    options: [
+      {
+        label: 'A', points: 10,
+        text: 'Sole-Proprietor (0 Employees). I am the only user who operates the business and accesses the systems.',
+        setsFlag: 'SOLE_PROPRIETOR',
+        internalSkipTrigger: [7, 8],
+        immediateActionableIds: [],
+        futureActionableIds: ['G7', 'G8'],
+      },
+      {
+        label: 'B', points: 10,
+        text: 'We have staff, and only authorized individuals possess unique, personal logins.',
+        immediateActionableIds: [], futureActionableIds: [],
+      },
+      {
+        label: 'C', points: 5,
+        text: 'We have staff, but multiple users share generic, role-based accounts like "Admin" or "Cashier".',
+        immediateActionableIds: ['G6'], futureActionableIds: [],
+      },
+      {
+        label: 'D', points: 0,
+        text: 'Anyone can access the system; no passwords required.',
+        immediateActionableIds: ['G6'], futureActionableIds: [],
+      },
+    ],
+  },
+  {
+    id: 7,
+    phase: 'PROTECT (PR)',
+    title: 'Unencrypted Data Communication Risk',
+    text: 'How frequently do staff use personal, unencrypted platforms (like personal WhatsApp) to transmit sensitive business data?',
+    nistMapping: 'NIST ID.AM-3 / ISO A.13.2.1',
+    resilienceMetric: 'System Integrity / Data Exposure',
+    skipIfFlags: ['SOLE_PROPRIETOR'],
+    options: [
+      {
+        label: 'A', points: 10,
+        text: 'Never. Strict policies forbid it; data is shared exclusively through secured channels.',
+        immediateActionableIds: [], futureActionableIds: [],
+      },
+      {
+        label: 'B', points: 5,
+        text: 'Occasionally. Staff are discouraged but use WhatsApp groups during emergencies.',
+        immediateActionableIds: ['G7'], futureActionableIds: [],
+      },
+      {
+        label: 'C', points: 0,
+        text: 'Daily. Staff routinely and freely use personal platforms for business data.',
+        immediateActionableIds: ['G7'], futureActionableIds: [],
+      },
+    ],
+  },
+  {
+    id: 8,
+    phase: 'PROTECT (PR)',
+    title: 'Cyber Awareness & Social Engineering',
+    text: 'Scenario: A WhatsApp message arrives claiming to be a "PTA Warning" link. How are your staff prepared for this?',
+    nistMapping: 'NIST PR.AT-1 / ISO A.7.2.2',
+    resilienceMetric: 'MTTR (Mean Time to Respond)',
+    skipIfFlags: ['SOLE_PROPRIETOR'],
+    options: [
+      {
+        label: 'A', points: 10,
+        text: 'Staff receive periodic training on phishing and operate under a strict "verify before clicking" protocol.',
+        immediateActionableIds: [], futureActionableIds: [],
+      },
+      {
+        label: 'B', points: 5,
+        text: 'Staff are verbally warned about suspicious links, but no formal training is provided.',
+        immediateActionableIds: ['G8'], futureActionableIds: [],
+      },
+      {
+        label: 'C', points: 0,
+        text: 'No training exists; staff are highly likely to click suspicious links.',
+        immediateActionableIds: ['G8'], futureActionableIds: [],
+      },
+    ],
+  },
+  {
+    id: 9,
+    phase: 'PROTECT (PR)',
+    title: 'Infrastructure Instability (Load-Shedding Resilience)',
+    text: 'Scenario: A sudden, unscheduled load-shedding blackout occurs. What happens to your critical IT infrastructure?',
+    nistMapping: 'NIST PR.DS-4 / ISO A.11.2.2',
+    resilienceMetric: 'System Availability / RTO',
+    skipIfFlags: [],
+    options: [
+      {
+        label: 'A', points: 10,
+        text: 'Systems run on a dedicated battery-backed UPS, allowing a graceful, automated shutdown.',
+        immediateActionableIds: [], futureActionableIds: [],
+      },
+      {
+        label: 'B', points: 5,
+        text: 'Systems connect to a main building generator, but computers crash temporarily during switchover.',
+        immediateActionableIds: ['G9'], futureActionableIds: [],
+      },
+      {
+        label: 'C', points: 0,
+        text: 'Systems are plugged directly into wall outlets and crash instantly.',
+        immediateActionableIds: ['G9'], futureActionableIds: [],
+      },
+    ],
+  },
+  {
+    id: 10,
+    phase: 'DETECT (DE)',
+    title: 'Malware Detection Capabilities',
+    text: 'How frequently are anti-malware and antivirus defenses updated and scanned on your business computers?',
+    nistMapping: 'NIST DE.CM-4 / ISO A.12.2.1',
+    resilienceMetric: 'MTTD (Mean Time to Detect)',
+    skipIfFlags: [],
+    options: [
+      {
+        label: 'A', points: 10,
+        text: 'Daily. Centrally managed antivirus runs real-time protection and automated daily scans.',
+        immediateActionableIds: [], futureActionableIds: [],
+      },
+      {
+        label: 'B', points: 5,
+        text: 'Rarely. Free antivirus is installed but is rarely updated and only scanned manually.',
+        immediateActionableIds: ['G10'], futureActionableIds: [],
+      },
+      {
+        label: 'C', points: 0,
+        text: 'Never. No active antivirus is installed, or trials have permanently expired.',
+        immediateActionableIds: ['G10'], futureActionableIds: [],
+      },
+    ],
+  },
+  {
+    id: 11,
+    phase: 'RESPOND (RS)',
+    title: 'Incident Response Readiness',
+    text: 'Scenario: A ransomware screen suddenly locks your main operational computer demanding a Bitcoin payment. What is your readiness level?',
+    nistMapping: 'NIST RS.RP-1 / ISO A.16.1.1',
+    resilienceMetric: 'MTTR (Mean Time to Respond)',
+    skipIfFlags: [],
+    options: [
+      {
+        label: 'A', points: 10,
+        text: 'A printed emergency checklist is accessible, and we instantly disconnect the physical network cable.',
+        immediateActionableIds: [], futureActionableIds: [],
+      },
+      {
+        label: 'B', points: 5,
+        text: 'We have no physical guide but know to stop working and call the IT vendor.',
+        immediateActionableIds: ['G11'], futureActionableIds: [],
+      },
+      {
+        label: 'C', points: 0,
+        text: 'Complete panic; there is no protocol regarding immediate physical containment.',
+        immediateActionableIds: ['G11'], futureActionableIds: [],
+      },
+    ],
+  },
+  {
+    id: 12,
+    phase: 'RECOVER (RC)',
+    title: 'Offline Ransomware Backups',
+    text: 'How frequently is core business data backed up to an air-gapped (unplugged) device to guarantee recovery from total ransomware encryption?',
+    nistMapping: 'NIST RC.RP-1 / ISO A.12.3.1',
+    resilienceMetric: 'RPO (Recovery Point Objective)',
+    skipIfFlags: [],
+    options: [
+      {
+        label: 'A', points: 10,
+        text: 'Daily/Weekly. Data is backed up to an external hard drive that is immediately unplugged after transfer.',
+        immediateActionableIds: [], futureActionableIds: [],
+      },
+      {
+        label: 'B', points: 5,
+        text: 'Routinely, but the backup drive remains continuously plugged into the computer.',
+        immediateActionableIds: ['G12'], futureActionableIds: [],
+      },
+      {
+        label: 'C', points: 0,
+        text: 'Never. No regular backups are taken, or they rely entirely on the local hard drive.',
+        setsFlag: 'NO_BACKUPS',
+        immediateActionableIds: ['G12'],
+        futureActionableIds: [],
+      },
+    ],
+  },
+];
