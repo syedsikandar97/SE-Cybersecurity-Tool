@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ReactFlow, Background, Controls, MarkerType, Node, Edge, Position } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { FinalReport } from '../engine/types';
 import { sortBySeverity } from '../engine/assessmentEngine';
+import { exportReactFlowDiagram } from '../utils/flowExport';
 
 const SEV_STYLE: Record<string, { border: string; bg: string }> = {
   HIGH_CRITICAL: { border: '#dc2626', bg: '#fef2f2' },
@@ -101,10 +102,27 @@ export function layoutRoadmap(report: FinalReport): { nodes: Node[]; edges: Edge
 interface Props {
   report: FinalReport;
   elementId: string;
+  prefix?: string;
 }
 
-export default function RoadmapFlow({ report, elementId }: Props) {
+export default function RoadmapFlow({ report, elementId, prefix }: Props) {
   const { nodes, edges } = useMemo(() => layoutRoadmap(report), [report]);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async (format: 'png' | 'jpeg') => {
+    setExporting(true);
+    try {
+      await exportReactFlowDiagram(
+        elementId,
+        nodes,
+        `roadmap-${prefix || 'se'}.${format === 'jpeg' ? 'jpg' : 'png'}`,
+        format,
+        2
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
 
   if (report.immediateActionables.length === 0) {
     return (
@@ -117,11 +135,31 @@ export default function RoadmapFlow({ report, elementId }: Props) {
   const height = Math.min(900, Math.max(420, 180 + report.immediateActionables.length * 28));
 
   return (
-    <div id={elementId} className="rounded-xl border border-slate-200 bg-white" style={{ height, width: '100%' }}>
-      <ReactFlow nodes={nodes} edges={edges} fitView fitViewOptions={{ padding: 0.15 }} proOptions={{ hideAttribution: true }}>
-        <Background color="#f1f5f9" gap={16} />
-        <Controls showInteractive={false} />
-      </ReactFlow>
+    <div>
+      <div className="flex gap-2 mb-3">
+        <button
+          type="button"
+          disabled={exporting}
+          onClick={() => handleExport('png')}
+          className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
+        >
+          {exporting ? 'Exporting...' : 'Export PNG'}
+        </button>
+        <button
+          type="button"
+          disabled={exporting}
+          onClick={() => handleExport('jpeg')}
+          className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
+        >
+          {exporting ? 'Exporting...' : 'Export JPG'}
+        </button>
+      </div>
+      <div id={elementId} className="rounded-xl border border-slate-200 bg-white" style={{ height, width: '100%' }}>
+        <ReactFlow nodes={nodes} edges={edges} fitView fitViewOptions={{ padding: 0.15 }} proOptions={{ hideAttribution: true }}>
+          <Background color="#f1f5f9" gap={16} />
+          <Controls showInteractive={false} />
+        </ReactFlow>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import { toPng, toJpeg, toSvg } from 'html-to-image';
-import { getNodesBounds, getViewportForBounds } from '@xyflow/react';
 import type { Node } from '@xyflow/react';
 
 const LIGHT_BG = '#ffffff';
@@ -12,24 +11,26 @@ export async function exportReactFlowDiagram(
   scale = 2,
 ): Promise<void> {
   const el = document.getElementById(elementId);
-  if (!el) return;
+  if (!el) {
+    console.log('[exportReactFlowDiagram] missing element', elementId);
+    return;
+  }
 
-  const viewport = el.querySelector('.react-flow__viewport') as HTMLElement | null;
-  const target = viewport ?? el;
+  const rect = el.getBoundingClientRect();
+  if (!rect.width || !rect.height) {
+    console.log('[exportReactFlowDiagram] invalid rect for', elementId, rect);
+    return;
+  }
 
-  const bounds = getNodesBounds(nodes);
-  const width = Math.max(bounds.width + 80, 800);
-  const height = Math.max(bounds.height + 80, 600);
-  const transform = getViewportForBounds(bounds, width, height, 0.1, scale, 24);
+  console.log('[exportReactFlowDiagram] capture element', elementId, 'rect', rect, 'nodes', nodes.length);
 
   const options = {
     backgroundColor: LIGHT_BG,
-    width: Math.round(width * scale),
-    height: Math.round(height * scale),
+    width: Math.round(rect.width * scale),
+    height: Math.round(rect.height * scale),
     style: {
-      width: `${width}px`,
-      height: `${height}px`,
-      transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.zoom})`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
     },
     filter: (node: HTMLElement) => {
       const cls = node.classList;
@@ -40,11 +41,11 @@ export async function exportReactFlowDiagram(
 
   let dataUrl: string;
   if (format === 'svg') {
-    dataUrl = await toSvg(target, { ...options, skipFonts: true });
+    dataUrl = await toSvg(el, { ...options, skipFonts: true });
   } else if (format === 'jpeg') {
-    dataUrl = await toJpeg(target, { ...options, quality: 0.95 });
+    dataUrl = await toJpeg(el, { ...options, quality: 0.95 });
   } else {
-    dataUrl = await toPng(target, options);
+    dataUrl = await toPng(el, options);
   }
 
   const link = document.createElement('a');

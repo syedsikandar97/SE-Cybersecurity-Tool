@@ -21,20 +21,31 @@ const SEV: Record<string, string> = { HIGH_CRITICAL: '#dc2626', MODERATE: '#ea58
 
 async function captureFlow(elementId: string, nodes: Node[]): Promise<string | null> {
   const el = document.getElementById(elementId);
-  const viewport = el?.querySelector('.react-flow__viewport') as HTMLElement | null;
-  if (!viewport) return null;
-  const bounds = getNodesBounds(nodes);
-  const w = Math.max(bounds.width + 100, 900);
-  const h = Math.max(bounds.height + 100, 500);
-  const transform = getViewportForBounds(bounds, w, h, 0.1, 2, 20);
-  return toPng(viewport, {
+  if (!el) {
+    console.log('[captureFlow] missing element', elementId);
+    return null;
+  }
+
+  const rect = el.getBoundingClientRect();
+  if (!rect.width || !rect.height) {
+    console.log('[captureFlow] invalid rect for', elementId, rect);
+    return null;
+  }
+
+  console.log('[captureFlow] capture element', elementId, 'rect', rect);
+
+  return toPng(el, {
     backgroundColor: LIGHT,
-    width: w * 2,
-    height: h * 2,
+    width: Math.round(rect.width * 2),
+    height: Math.round(rect.height * 2),
     style: {
-      width: `${w}px`,
-      height: `${h}px`,
-      transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.zoom})`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
+    },
+    filter: (node: HTMLElement) => {
+      const cls = node.classList;
+      if (!cls) return true;
+      return !cls.contains('react-flow__minimap') && !cls.contains('react-flow__controls');
     },
   });
 }
@@ -273,7 +284,8 @@ export async function exportFullPdf(
         doc.setTextColor(ACCENT);
         doc.text(`Implementation Roadmap — ${label}`, mar, 14);
         const iw = pw - 2 * mar;
-        doc.addImage(roadImg, 'PNG', mar, 20, iw, iw * 0.55);
+        const imgHeight = iw * 0.5;
+        doc.addImage(roadImg, 'PNG', mar, 24, iw, imgHeight);
       }
       const posImg = await captureFlow(`posture-${prefix}`, buildPostureFlowGraph(report).nodes);
       if (posImg) {
@@ -281,9 +293,12 @@ export async function exportFullPdf(
         doc.setFillColor(LIGHT);
         doc.rect(0, 0, pw, ph, 'F');
         doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(ACCENT);
         doc.text(`Personalized Posture Flowchart — ${label}`, mar, 14);
         const iw = pw - 2 * mar;
-        doc.addImage(posImg, 'PNG', mar, 20, iw, iw * 0.65);
+        const imgHeight = iw * 0.6;
+        doc.addImage(posImg, 'PNG', mar, 24, iw, imgHeight);
       }
     }
   }

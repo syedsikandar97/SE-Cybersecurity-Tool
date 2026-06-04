@@ -11,7 +11,6 @@ import RoadmapFlow, { layoutRoadmap } from '../components/RoadmapFlow';
 import PostureFlowchart, { buildPostureFlowGraph } from '../components/PostureFlowchart';
 import ExpertReviewBox from '../components/ExpertReviewBox';
 import { exportFullPdf, exportResponsesPdf } from '../utils/pdfExport';
-import { exportReactFlowDiagram, exportElementLight } from '../utils/flowExport';
 
 function ReportPanel({
   report,
@@ -69,14 +68,14 @@ function ReportPanel({
       {tab === 'future' && <FutureCapabilityGroups groups={report.futureCapabilityGroups} />}
       {tab === 'responses' && <ResponsesSection responses={report.responses} />}
 
-      <section className="space-y-2 pt-4 border-t border-slate-200">
+      <section className="space-y-3 pt-4 border-t border-slate-200">
         <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Implementation Roadmap</h3>
-        <RoadmapFlow report={report} elementId={roadmapId} />
+        <RoadmapFlow report={report} elementId={roadmapId} prefix={roadmapId.replace('roadmap-', '')} />
       </section>
 
-      <section className="space-y-2 pt-4 border-t border-slate-200">
+      <section className="space-y-3 pt-4 border-t border-slate-200">
         <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Personalized Posture Flowchart</h3>
-        <PostureFlowchart report={report} elementId={postureId} height={560} />
+        <PostureFlowchart report={report} elementId={postureId} height={560} prefix={postureId.replace('posture-', '')} />
       </section>
     </div>
   );
@@ -112,7 +111,7 @@ export default function ResultsPage() {
       ]
     : [{ label: userInfo.companyType ?? 'SE', report: seReport, prefix: 'se' }];
 
-  const runExport = async (kind: 'pdf' | 'png' | 'jpg' | 'responses') => {
+  const runExport = async (kind: 'pdf' | 'responses') => {
     setExporting(true);
     await new Promise(r => setTimeout(r, exportWait.current));
     try {
@@ -124,23 +123,6 @@ export default function ResultsPage() {
         });
       } else if (kind === 'responses') {
         await exportResponsesPdf(userInfo, activeReport);
-      } else {
-        const fmt = kind === 'jpg' ? 'jpeg' : 'png';
-        await exportElementLight('export-summary-block', `SE-report-summary.${kind === 'jpg' ? 'jpg' : 'png'}`, fmt);
-        for (const { prefix, report } of pdfReports) {
-          await exportReactFlowDiagram(
-            `roadmap-${prefix}`,
-            layoutRoadmap(report).nodes,
-            `roadmap-${prefix}.${fmt === 'jpeg' ? 'jpg' : 'png'}`,
-            fmt,
-          );
-          await exportReactFlowDiagram(
-            `posture-${prefix}`,
-            buildPostureFlowGraph(report).nodes,
-            `posture-flow-${prefix}.${fmt === 'jpeg' ? 'jpg' : 'png'}`,
-            fmt,
-          );
-        }
       }
     } finally {
       setExporting(false);
@@ -168,14 +150,6 @@ export default function ResultsPage() {
             <button type="button" disabled={exporting} onClick={() => runExport('pdf')}
               className="px-4 py-2 rounded-lg bg-cyan-600 text-white text-sm font-semibold hover:bg-cyan-500 disabled:opacity-50">
               Export Full PDF
-            </button>
-            <button type="button" disabled={exporting} onClick={() => runExport('png')}
-              className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium hover:bg-slate-50 disabled:opacity-50">
-              Export PNG
-            </button>
-            <button type="button" disabled={exporting} onClick={() => runExport('jpg')}
-              className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium hover:bg-slate-50 disabled:opacity-50">
-              Export JPG
             </button>
             <button type="button" disabled={exporting} onClick={() => runExport('responses')}
               className="px-4 py-2 rounded-lg border border-violet-300 bg-violet-50 text-violet-800 text-sm font-medium disabled:opacity-50">
