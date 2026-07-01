@@ -8,7 +8,8 @@ import QuestionCard from '../components/QuestionCard';
 import ProgressBar from '../components/ProgressBar';
 import ExpertReviewBox from '../components/ExpertReviewBox';
 import CategoryReviewForm from '../components/CategoryReviewForm';
-import { OptionLabel, Module, CategoryReview } from '../engine/types';
+import { OptionLabel, Module } from '../engine/types';
+import { showDetailView, getModeLabel } from '../utils/viewMode';
 
 const MODULE_LABELS: Record<string, string> = {
   GENERAL:  'General — Phase 1 (All Sectors)',
@@ -32,6 +33,8 @@ export default function QuestionnairePage() {
   const [pendingCategoryReview, setPendingCategoryReview] = useState<Module | null>(null);
 
   const isExpert = userInfo?.isExpertReview ?? false;
+  const showDetails = showDetailView(userInfo);
+  const modeLabel = getModeLabel(userInfo);
 
   useEffect(() => {
     if (!userInfo) navigate('/');
@@ -146,9 +149,9 @@ export default function QuestionnairePage() {
               <span className="mx-2">·</span>
               <span>{userInfo.companyName}</span>
             </div>
-            {isExpert && (
+            {modeLabel && (
               <span className="text-xs px-2 py-0.5 rounded-full border border-purple-300 bg-purple-50 text-purple-700 font-semibold">
-                Expert Mode
+                {modeLabel}
               </span>
             )}
           </div>
@@ -159,15 +162,17 @@ export default function QuestionnairePage() {
       {isSkipped && (
         <div className="bg-amber-50 border-b border-amber-200 px-6 py-3">
           <p className="text-center text-sm text-amber-900 max-w-3xl mx-auto font-medium">
-            Status: Skipped — {skipRec?.reason ?? 'Not applicable based on prior answers.'}
+            {showDetails
+              ? `Status: Skipped — ${skipRec?.reason ?? 'Not applicable based on prior answers.'}`
+              : 'This question does not apply based on your earlier answers.'}
           </p>
-          {skipRec?.triggeredBy && (
+          {showDetails && skipRec?.triggeredBy && (
             <p className="text-center text-xs text-amber-700 mt-1">Triggered by: {skipRec.triggeredBy}</p>
           )}
         </div>
       )}
 
-      {skipMessage && (
+      {skipMessage && showDetails && (
         <div className="bg-cyan-50 border-b border-cyan-200 px-6 py-2">
           <p className="text-center text-xs text-cyan-800 max-w-3xl mx-auto">{skipMessage}</p>
         </div>
@@ -183,6 +188,7 @@ export default function QuestionnairePage() {
               questionNumber={questionNumber}
               totalVisible={total}
               disabled={isSkipped}
+              showDetails={showDetails}
             />
           </div>
 

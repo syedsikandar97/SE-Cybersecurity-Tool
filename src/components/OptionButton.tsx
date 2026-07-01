@@ -6,15 +6,21 @@ interface Props {
   onSelect: (label: OptionLabel) => void;
   isMultiSelect?: boolean;
   disabled?: boolean;
+  showPoints?: boolean;
 }
 
 const pointsBadge: Record<number, string> = {
   10: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+  6:  'bg-amber-100 text-amber-800 border-amber-300',
   5:  'bg-amber-100 text-amber-800 border-amber-300',
+  4:  'bg-amber-100 text-amber-800 border-amber-300',
+  3:  'bg-orange-100 text-orange-800 border-orange-300',
+  2:  'bg-orange-100 text-orange-800 border-orange-300',
+  1:  'bg-red-100 text-red-800 border-red-300',
   0:  'bg-red-100 text-red-800 border-red-300',
 };
 
-export default function OptionButton({ option, selected, onSelect, isMultiSelect, disabled }: Props) {
+export default function OptionButton({ option, selected, onSelect, isMultiSelect, disabled, showPoints = false }: Props) {
   const badge = pointsBadge[option.points] ?? pointsBadge[0];
 
   return (
@@ -59,9 +65,11 @@ export default function OptionButton({ option, selected, onSelect, isMultiSelect
         {option.text}
       </span>
 
-      <span className={`flex-shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full border mt-0.5 ${badge}`}>
-        {option.points} pts
-      </span>
+      {showPoints && (
+        <span className={`flex-shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full border mt-0.5 ${badge}`}>
+          {option.points} pts
+        </span>
+      )}
     </button>
   );
 }

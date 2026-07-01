@@ -67,6 +67,7 @@ function printActionables(
   heading: string,
   startY: number,
   mar: number,
+  technical = true,
 ): number {
   const pw = doc.internal.pageSize.getWidth();
   const col = pw - 2 * mar;
@@ -82,7 +83,9 @@ function printActionables(
 
   for (const a of items) {
     const desc = doc.splitTextToSize(a.description, col - 8);
-    const boxH = 8 + desc.length * 4.2 + 14;
+    const boxH = technical
+      ? 8 + desc.length * 4.2 + 14
+      : 8 + desc.length * 4.2 + 4;
     y = checkPage(doc, y, boxH + 4, mar);
 
     doc.setFillColor(CARD);
@@ -91,34 +94,41 @@ function printActionables(
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
-    doc.setTextColor(SEV[a.severity] ?? SEV.LOW);
-    doc.text(`${a.id} · ${a.severity === 'HIGH_CRITICAL' ? 'HIGH/CRITICAL' : a.severity}`, mar + 4, y + 5);
+    if (technical) {
+      doc.setTextColor(SEV[a.severity] ?? SEV.LOW);
+      doc.text(`${a.id} · ${a.severity === 'HIGH_CRITICAL' ? 'HIGH/CRITICAL' : a.severity}`, mar + 4, y + 5);
+    } else {
+      doc.setTextColor(MUTED);
+      doc.text(`Action #${items.indexOf(a) + 1}`, mar + 4, y + 5);
+    }
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(TEXT);
-    doc.text(desc, mar + 4, y + 10);
+    doc.text(desc, mar + 4, y + (technical ? 10 : 8));
 
-    const my = y + 10 + desc.length * 4.2;
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7);
-    doc.setTextColor(ACCENT);
-    doc.text('NIST/ISO:', mar + 4, my + 2);
-    doc.setFont('helvetica', 'normal');
-    doc.text(a.nistMapping, mar + 22, my + 2);
+    if (technical) {
+      const my = y + 10 + desc.length * 4.2;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7);
+      doc.setTextColor(ACCENT);
+      doc.text('NIST/ISO:', mar + 4, my + 2);
+      doc.setFont('helvetica', 'normal');
+      doc.text(a.nistMapping, mar + 22, my + 2);
 
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor('#7c3aed');
-    doc.text('Resilience:', mar + 4, my + 6);
-    doc.setFont('helvetica', 'normal');
-    doc.text(a.resilienceMetric, mar + 24, my + 6);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor('#7c3aed');
+      doc.text('Resilience:', mar + 4, my + 6);
+      doc.setFont('helvetica', 'normal');
+      doc.text(a.resilienceMetric, mar + 24, my + 6);
+    }
 
     y += boxH + 4;
   }
   return y + 4;
 }
 
-function printFutureGroups(doc: jsPDF, groups: FutureCapabilityGroup[], startY: number, mar: number): number {
+function printFutureGroups(doc: jsPDF, groups: FutureCapabilityGroup[], startY: number, mar: number, technical = true): number {
   let y = startY;
   for (const g of groups) {
     y = checkPage(doc, y, 40, mar);
@@ -137,7 +147,7 @@ function printFutureGroups(doc: jsPDF, groups: FutureCapabilityGroup[], startY: 
     const why = doc.splitTextToSize(g.whySkipped, col - 8);
     doc.text(why, mar + 4, y + 12);
     y += 32;
-    y = printActionables(doc, g.controls, 'Future Controls', y, mar);
+    y = printActionables(doc, g.controls, 'Future Controls', y, mar, technical);
     if (g.futureNote) {
       y = checkPage(doc, y, 8, mar);
       doc.setFontSize(7);
@@ -149,7 +159,7 @@ function printFutureGroups(doc: jsPDF, groups: FutureCapabilityGroup[], startY: 
   return y;
 }
 
-function printResponses(doc: jsPDF, report: FinalReport, startY: number, mar: number): number {
+function printResponses(doc: jsPDF, report: FinalReport, startY: number, mar: number, technical = true): number {
   let y = startY;
   y = checkPage(doc, y, 10, mar);
   doc.setFont('helvetica', 'bold');
@@ -161,24 +171,29 @@ function printResponses(doc: jsPDF, report: FinalReport, startY: number, mar: nu
     y = checkPage(doc, y, 16, mar);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
-    doc.text(`Q${r.questionId} (${r.module}) — ${r.title.substring(0, 60)}`, mar, y + 4);
+    doc.text(
+      technical
+        ? `Q${r.questionId} (${r.module}) — ${r.title.substring(0, 60)}`
+        : `Question ${r.questionId}`,
+      mar, y + 4,
+    );
     doc.setFont('helvetica', 'normal');
     if (r.status === 'skipped') {
       doc.setTextColor('#b45309');
-      doc.text(`Skipped: ${r.skipReason ?? ''}`, mar, y + 9);
-      if (r.triggeredBy) doc.text(`Triggered by: ${r.triggeredBy}`, mar, y + 13);
+      doc.text(technical ? `Skipped: ${r.skipReason ?? ''}` : 'Not applicable based on earlier answers.', mar, y + 9);
+      if (technical && r.triggeredBy) doc.text(`Triggered by: ${r.triggeredBy}`, mar, y + 13);
     } else {
       doc.setTextColor(TEXT);
       const t = doc.splitTextToSize(r.selectedText ?? '', 180);
       doc.text(t, mar, y + 9);
-      doc.text(`Score: ${r.pointsEarned} / ${r.maxMarks}`, mar, y + 9 + t.length * 4);
+      if (technical) doc.text(`Score: ${r.pointsEarned} / ${r.maxMarks}`, mar, y + 9 + t.length * 4);
     }
     y += 18;
   }
   return y;
 }
 
-function addReportToPdf(doc: jsPDF, label: string, report: FinalReport, mar: number): void {
+function addReportToPdf(doc: jsPDF, label: string, report: FinalReport, mar: number, technical = true): void {
   const pw = doc.internal.pageSize.getWidth();
   doc.addPage();
   doc.setFillColor(LIGHT);
@@ -193,26 +208,32 @@ function addReportToPdf(doc: jsPDF, label: string, report: FinalReport, mar: num
 
   doc.setFontSize(10);
   doc.setTextColor(TEXT);
-  doc.text(
-    `Posture: ${getPercentageSlab(report.percentage)} · Tier ${report.tier} (${report.tierLabel})`,
-    mar,
-    y + 4,
-  );
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(MUTED);
-  doc.text(`Earned ${report.earnedMarks} / Available ${report.maxMarks} marks`, mar, y + 10);
-  y += 18;
+  if (technical) {
+    doc.text(
+      `Posture: ${getPercentageSlab(report.percentage)} · Tier ${report.tier} (${report.tierLabel})`,
+      mar,
+      y + 4,
+    );
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(MUTED);
+    doc.text(`Earned ${report.earnedMarks} / Available ${report.maxMarks} marks`, mar, y + 10);
+    y += 18;
+  } else {
+    doc.text(`${label} — Assessment Results`, mar, y + 4);
+    y += 12;
+  }
 
-  y = printActionables(doc, report.immediateActionables, 'Immediate Actionables', y, mar);
-  y = printFutureGroups(doc, report.futureCapabilityGroups, y, mar);
-  printResponses(doc, report, y, mar);
+  y = printActionables(doc, report.immediateActionables, 'Immediate Actionables', y, mar, technical);
+  y = printFutureGroups(doc, report.futureCapabilityGroups, y, mar, technical);
+  printResponses(doc, report, y, mar, technical);
 }
 
 export interface PdfExportOptions {
   categoryReviews?: Partial<Record<string, CategoryReview>>;
   overallExpertReview?: OverallExpertReview;
   expertQuestionReviews?: Record<string, ExpertReviewFields>;
+  includeTechnicalDetails?: boolean;
 }
 
 export async function exportFullPdf(
@@ -220,6 +241,7 @@ export async function exportFullPdf(
   reports: { label: string; report: FinalReport; prefix?: string }[],
   options: PdfExportOptions = {},
 ) {
+  const technical = options.includeTechnicalDetails ?? userInfo.isExpertReview;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const pw = doc.internal.pageSize.getWidth();
   const ph = doc.internal.pageSize.getHeight();
@@ -246,33 +268,38 @@ export async function exportFullPdf(
   doc.setFontSize(9);
   doc.setTextColor(MUTED);
   doc.text(`${userInfo.designation} · ${userInfo.companyName}`, mar + 4, 64);
-  doc.text(userInfo.isExpertReview ? 'Expert Validation Mode' : `Sector: ${userInfo.companyType ?? ''}`, mar + 4, 70);
+  doc.text(
+    userInfo.isExpertReview ? 'Expert Validation Mode' : technical ? 'Admin Analysis Report' : `Sector: ${userInfo.companyType ?? ''}`,
+    mar + 4, 70,
+  );
 
   let cy = 90;
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(TEXT);
-  doc.text('Assessment Summary (applicable-question scoring)', mar, cy);
-  cy += 8;
-
-  for (const { label, report } of reports) {
-    const tc = TIER_COLORS[report.tier - 1] ?? ACCENT;
-    doc.setFillColor(CARD);
-    doc.roundedRect(mar, cy, pw - 2 * mar, 14, 2, 2, 'F');
+  if (technical) {
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
     doc.setTextColor(TEXT);
-    doc.text(label, mar + 4, cy + 6);
-    doc.setTextColor(tc);
-    doc.text(getPercentageSlab(report.percentage), pw - mar - 4, cy + 6, { align: 'right' });
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(MUTED);
-    doc.text(`Tier ${report.tier} · ${report.earnedMarks}/${report.maxMarks} marks`, mar + 4, cy + 11);
-    cy += 16;
+    doc.text('Assessment Summary (applicable-question scoring)', mar, cy);
+    cy += 8;
+
+    for (const { label, report } of reports) {
+      const tc = TIER_COLORS[report.tier - 1] ?? ACCENT;
+      doc.setFillColor(CARD);
+      doc.roundedRect(mar, cy, pw - 2 * mar, 14, 2, 2, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(TEXT);
+      doc.text(label, mar + 4, cy + 6);
+      doc.setTextColor(tc);
+      doc.text(getPercentageSlab(report.percentage), pw - mar - 4, cy + 6, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(MUTED);
+      doc.text(`Tier ${report.tier} · ${report.earnedMarks}/${report.maxMarks} marks`, mar + 4, cy + 11);
+      cy += 16;
+    }
   }
 
   for (const { label, report, prefix } of reports) {
-    addReportToPdf(doc, label, report, mar);
+    addReportToPdf(doc, label, report, mar, technical);
     if (prefix) {
       const roadImg = await captureFlow(`roadmap-${prefix}`, layoutRoadmap(report).nodes);
       if (roadImg) {
@@ -324,7 +351,7 @@ export async function exportFullPdf(
   doc.save(`SE-CyberAssessment-${userInfo.companyName.replace(/\s+/g, '-')}.pdf`);
 }
 
-export async function exportResponsesPdf(userInfo: UserInfo, report: FinalReport) {
+export async function exportResponsesPdf(userInfo: UserInfo, report: FinalReport, technical = false) {
   const doc = new jsPDF();
   const mar = 14;
   doc.setFillColor(LIGHT);
@@ -335,6 +362,6 @@ export async function exportResponsesPdf(userInfo: UserInfo, report: FinalReport
   doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
   doc.text(`${userInfo.companyName} · ${userInfo.personName}`, mar, 28);
-  printResponses(doc, report, 36, mar);
+  printResponses(doc, report, 36, mar, technical);
   doc.save(`SE-Responses-${userInfo.companyName.replace(/\s+/g, '-')}.pdf`);
 }

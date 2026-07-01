@@ -3,7 +3,7 @@ import { ReactFlow, Background, Controls, MarkerType, Node, Edge, Position } fro
 import '@xyflow/react/dist/style.css';
 import { FinalReport } from '../engine/types';
 import { ALL_ACTIONABLES } from '../data/actionables';
-import { exportReactFlowDiagram } from '../utils/flowExport';
+import { exportReactFlowDiagram, computeDiagramDimensions } from '../utils/flowExport';
 
 const LIGHT_NODE = {
   background: '#ffffff',
@@ -125,12 +125,12 @@ export function buildPostureFlowGraph(report: FinalReport): { nodes: Node[]; edg
 interface Props {
   report: FinalReport;
   elementId: string;
-  height?: number;
   prefix?: string;
 }
 
-export default function PostureFlowchart({ report, elementId, height = 520, prefix }: Props) {
+export default function PostureFlowchart({ report, elementId, prefix }: Props) {
   const { nodes, edges } = useMemo(() => buildPostureFlowGraph(report), [report]);
+  const dimensions = useMemo(() => computeDiagramDimensions(nodes), [nodes]);
   const [exporting, setExporting] = useState(false);
 
   const handleExport = async (format: 'png' | 'jpeg') => {
@@ -149,7 +149,7 @@ export default function PostureFlowchart({ report, elementId, height = 520, pref
   };
 
   return (
-    <div>
+    <div className="overflow-x-auto">
       <div className="flex gap-2 mb-3">
         <button
           type="button"
@@ -168,14 +168,19 @@ export default function PostureFlowchart({ report, elementId, height = 520, pref
           {exporting ? 'Exporting...' : 'Export JPG'}
         </button>
       </div>
-      <div id={elementId} className="rounded-xl border border-slate-200 bg-white overflow-hidden" style={{ height, width: '100%' }}>
+      <div
+        id={elementId}
+        className="rounded-xl border border-slate-200 bg-white overflow-hidden"
+        style={{ width: dimensions.width, height: dimensions.height, minWidth: '100%' }}
+      >
         <ReactFlow
           nodes={nodes}
           edges={edges}
           fitView
-          fitViewOptions={{ padding: 0.2 }}
+          fitViewOptions={{ padding: 0.08 }}
           proOptions={{ hideAttribution: true }}
-          minZoom={0.05}
+          minZoom={0.15}
+          maxZoom={1.5}
         >
           <Background color="#e2e8f0" gap={20} />
           <Controls showInteractive={false} />
