@@ -18,12 +18,10 @@ export default function ActionableCard({ item, index, showDetails = false }: Pro
   return (
     <div className="p-4 rounded-xl border-2 border-slate-200 bg-white shadow-sm space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        {showDetails && <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${config.dot}`} />}
-        {showDetails && (
-          <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${config.cls}`}>
-            {config.label}
-          </span>
-        )}
+        <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${config.dot}`} />
+        <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${config.cls}`}>
+          {config.label}
+        </span>
         {showDetails && <span className="text-xs text-slate-500 font-mono font-semibold">{item.id}</span>}
         <span className={`text-xs text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md ${showDetails ? '' : 'ml-0'}`}>
           {item.cost}

@@ -24,11 +24,12 @@ export function getInternalSkips(map: ModuleSkipMap, module: Module): Set<number
 }
 
 export function getTier(pct: number): { tier: number; label: string } {
-  if (pct <= 20) return { tier: 1, label: 'Critical Risk' };
-  if (pct <= 40) return { tier: 2, label: 'High Risk' };
-  if (pct <= 60) return { tier: 3, label: 'Moderate Risk' };
-  if (pct <= 80) return { tier: 4, label: 'Managed / Developing' };
-  return { tier: 5, label: 'Optimized / Proactive' };
+  if (pct >= 1 && pct <= 20) return { tier: 1, label: 'Critical Risk' };
+  if (pct >= 21 && pct <= 40) return { tier: 2, label: 'High Risk' };
+  if (pct >= 41 && pct <= 60) return { tier: 3, label: 'Moderate Risk' };
+  if (pct >= 61 && pct <= 80) return { tier: 4, label: 'Managed / Developing' };
+  if (pct >= 81 && pct <= 100) return { tier: 5, label: 'Optimized / Proactive' };
+  return { tier: 1, label: 'Critical Risk' };
 }
 
 export function getQuestions(module: Module): QuestionModel[] {

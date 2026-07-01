@@ -38,14 +38,12 @@ function ReportPanel({
         </h2>
       </div>
 
-      {showDetails && (
-        <ScoreGauge
-          percentage={report.percentage}
-          tier={report.tier}
-          earnedMarks={report.earnedMarks}
-          maxMarks={report.maxMarks}
-        />
-      )}
+      <ScoreGauge
+        percentage={report.percentage}
+        tier={report.tier}
+        earnedMarks={report.earnedMarks}
+        maxMarks={report.maxMarks}
+      />
 
       <div className="flex gap-1 bg-slate-100 p-1 rounded-xl w-fit flex-wrap">
         {(['immediate', 'future', 'responses'] as const).map(t => (
